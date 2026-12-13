@@ -7,4 +7,4 @@ binding = "DB"
 database_name = "patient-db"
 # Paste the id you get after creating the database on Cloudflare:
 # npx wrangler d1 create patient-db
-database_id = "REPLACE_WITH_YOUR_DATABASE_ID"
+database_id = "4cb1493c-0f85-40e5-8fb5-fedbcf40ab31"
