@@ -1,0 +1,33 @@
+body {
+  background: #f4f7fb;
+}
+
+.navbar-brand small {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.status-bar .badge {
+  font-weight: 500;
+  padding: 0.45em 0.7em;
+}
+
+.card {
+  border: none;
+  box-shadow: 0 1px 3px rgba(16, 42, 84, 0.08);
+}
+
+.nav-tabs .nav-link {
+  font-weight: 500;
+}
+
+.table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6c757d;
+}
+
+.table td {
+  vertical-align: middle;
+}
