@@ -5,6 +5,6 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "patient-db"
-# Cloudflare'de veritabanını oluşturunca verilen id'yi buraya yapıştır:
+# Paste the id you get after creating the database on Cloudflare:
 # npx wrangler d1 create patient-db
 database_id = "REPLACE_WITH_YOUR_DATABASE_ID"

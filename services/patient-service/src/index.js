@@ -1,6 +1,6 @@
 // Patient Records Service
-// Bağımsız bir microservice: hasta kayıtlarını yönetir ve kendi veritabanına (D1) sahiptir.
-// Diğer servisler (Appointment, Billing) hasta bilgisine yalnızca bu servisin REST API'si üzerinden erişir.
+// An independent microservice that manages patient records and owns its own database (D1).
+// Other services (Appointment, Billing) access patient data only through this service's REST API.
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -22,7 +22,7 @@ function error(status, message, details) {
   return json({ error: message, ...(details ? { details } : {}) }, status);
 }
 
-// Girdi doğrulama: hatalı alanları liste olarak döner
+// Input validation: returns a list of invalid fields
 function validatePatient(body, { partial = false } = {}) {
   const errors = [];
   const has = (k) => body[k] !== undefined && body[k] !== null && body[k] !== "";
@@ -73,7 +73,7 @@ export default {
       const id = parts[1];
       if (id !== undefined && !/^\d+$/.test(id)) return error(400, "Patient id must be a number");
 
-      // GET /patients  (opsiyonel ?search=)
+      // GET /patients  (optional ?search=)
       if (method === "GET" && !id) {
         const search = url.searchParams.get("search");
         const { results } = search
@@ -83,7 +83,7 @@ export default {
         return json(results);
       }
 
-      // GET /patients/:id  (Appointment ve Billing servisleri hasta var mı diye bunu çağırır)
+      // GET /patients/:id  (called by Appointment and Billing services to verify a patient exists)
       if (method === "GET" && id) {
         const patient = await env.DB.prepare("SELECT * FROM patients WHERE id = ?").bind(id).first();
         return patient ? json(patient) : error(404, `Patient ${id} not found`);

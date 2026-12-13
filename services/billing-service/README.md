@@ -1,28 +1,28 @@
 # Billing Service (Deniz)
 
-Faturaları yöneten bağımsız servis. Kendi D1 veritabanı (`billing-db`) olacak.
-Yapı olarak `services/patient-service` klasörünü örnek alabilirsin (src/index.js, schema.sql, wrangler.toml, package.json).
+An independent service that manages invoices. It owns its own D1 database (`billing-db`).
+Use `services/patient-service` as a reference for the structure (src/index.js, schema.sql, wrangler.toml, package.json).
 
-## Tablo: invoices
-| Alan | Tip | Not |
+## Table: invoices
+| Field | Type | Notes |
 |---|---|---|
 | id | INTEGER PK | |
 | patientId | INTEGER | |
-| appointmentId | INTEGER | aynı randevuya iki fatura kesilmemeli |
-| department | TEXT | ücret bölüme göre belirlenir |
+| appointmentId | INTEGER | only one invoice per appointment |
+| department | TEXT | the fee depends on the department |
 | amount | REAL | > 0 |
 | status | TEXT | unpaid / paid |
 | createdAt | TEXT | |
 
-## Endpoint'ler
+## Endpoints
 - `GET /health`
-- `GET /invoices` (opsiyonel `?patientId=`)
+- `GET /invoices` (optional `?patientId=`)
 - `GET /invoices/:id`
-- `POST /invoices` → Appointment Service tarafından çağrılır; **Patient Service'e `GET /patients/:id` atıp hastayı doğrular**, ücreti bölüme göre hesaplar
-- `PUT /invoices/:id/pay` → `paid` yapar; zaten ödenmişse 409 döner
+- `POST /invoices` → called by Appointment Service; **verifies the patient by calling `GET /patients/:id` on Patient Service** and calculates the fee by department
+- `PUT /invoices/:id/pay` → sets status to `paid`; returns 409 if it is already paid
 
-## Servisler arası iletişim
+## Inter-service communication
 ```toml
 [vars]
-PATIENT_SERVICE_URL = "https://patient-service.<hesap>.workers.dev"
+PATIENT_SERVICE_URL = "https://patient-service.<account>.workers.dev"
 ```
