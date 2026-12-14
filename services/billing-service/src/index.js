@@ -38,7 +38,12 @@ async function readJson(request) {
 
 async function verifyPatient(patientId, env) {
   try {
+    if (!env.PATIENT_SERVICE_URL) {
+      return { valid: false, unavailable: true };
+    }
+
     const baseUrl = env.PATIENT_SERVICE_URL.replace(/\/$/, "");
+
     const response = await fetch(
       `${baseUrl}/patients/${patientId}`
     );
@@ -52,6 +57,7 @@ async function verifyPatient(patientId, env) {
     }
 
     return { valid: true, unavailable: false };
+
   } catch {
     return { valid: false, unavailable: true };
   }
@@ -71,6 +77,7 @@ export default {
     const method = request.method;
 
     try {
+
       // GET /health
       if (path === "/health" && method === "GET") {
         return json({
@@ -92,9 +99,16 @@ export default {
             return error("Invalid patient ID", 400);
           }
 
+          const numericPatientId = Number(patientId);
+
+          if (!Number.isSafeInteger(numericPatientId)) {
+            return error("Invalid patient ID", 400);
+          }
+
           result = await env.DB.prepare(
             "SELECT * FROM invoices WHERE patientId = ? ORDER BY id DESC"
-          ).bind(Number(patientId)).all();
+          ).bind(numericPatientId).all();
+
         } else {
           result = await env.DB.prepare(
             "SELECT * FROM invoices ORDER BY id DESC"
@@ -113,7 +127,7 @@ export default {
       if (invoiceMatch && method === "GET") {
         const id = Number(invoiceMatch[1]);
 
-        if (id <= 0) {
+        if (!Number.isSafeInteger(id) || id <= 0) {
           return error("Invalid invoice ID", 400);
         }
 
@@ -135,23 +149,23 @@ export default {
       if (path === "/invoices" && method === "POST") {
         const body = await readJson(request);
 
-        if (!body) {
+        if (!body || typeof body !== "object" || Array.isArray(body)) {
           return error("Invalid JSON body", 400);
         }
 
         const { patientId, appointmentId, department } = body;
 
         if (
-          !Number.isInteger(patientId) ||
+          !Number.isSafeInteger(patientId) ||
           patientId <= 0 ||
-          !Number.isInteger(appointmentId) ||
+          !Number.isSafeInteger(appointmentId) ||
           appointmentId <= 0 ||
           typeof department !== "string"
         ) {
           return error("Invalid invoice data", 400);
         }
 
-        if (!(department in departmentPrices)) {
+        if (!Object.hasOwn(departmentPrices, department)) {
           return error("Invalid department", 422);
         }
 
@@ -170,7 +184,10 @@ export default {
         ).bind(appointmentId).first();
 
         if (existingInvoice) {
-          return error("An invoice already exists for this appointment", 409);
+          return error(
+            "An invoice already exists for this appointment",
+            409
+          );
         }
 
         const amount = departmentPrices[department];
@@ -196,9 +213,13 @@ export default {
             message: "Invoice created successfully",
             invoice
           }, 201);
+
         } catch (err) {
           if (String(err.message).includes("UNIQUE")) {
-            return error("An invoice already exists for this appointment", 409);
+            return error(
+              "An invoice already exists for this appointment",
+              409
+            );
           }
 
           throw err;
@@ -211,7 +232,7 @@ export default {
       if (payMatch && method === "PUT") {
         const id = Number(payMatch[1]);
 
-        if (id <= 0) {
+        if (!Number.isSafeInteger(id) || id <= 0) {
           return error("Invalid invoice ID", 400);
         }
 
@@ -227,17 +248,19 @@ export default {
           return error("Invoice has already been paid", 409);
         }
 
-        await env.DB.prepare(
-          "UPDATE invoices SET status = 'paid' WHERE id = ? AND status = 'unpaid'"
+        const updateResult = await env.DB.prepare(
+          `UPDATE invoices
+           SET status = 'paid'
+           WHERE id = ? AND status = 'unpaid'`
         ).bind(id).run();
+
+        if (updateResult.meta.changes === 0) {
+          return error("Invoice has already been paid", 409);
+        }
 
         const updatedInvoice = await env.DB.prepare(
           "SELECT * FROM invoices WHERE id = ?"
         ).bind(id).first();
-
-        if (updatedInvoice.status !== "paid") {
-          return error("Payment could not be completed", 409);
-        }
 
         return json({
           success: true,
