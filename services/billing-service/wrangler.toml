@@ -1,0 +1,11 @@
+name = "billing-service"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "billing-db"
+database_id = "b10df737-48bc-4a0b-8c4e-e2653eb6478e"
+
+[vars]
+PATIENT_SERVICE_URL = "https://patient-service.mubeccel.workers.dev"
