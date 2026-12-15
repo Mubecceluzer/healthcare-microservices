@@ -1,0 +1,12 @@
+name = "appointment-service"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+PATIENT_SERVICE_URL = "https://patient-service.mubeccel.workers.dev"
+BILLING_SERVICE_URL = "https://billing-service.denizak-ank.workers.dev"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "appointment-db"
+database_id = "d6efa389-dc80-4a4e-87de-d9080e1dac51"
