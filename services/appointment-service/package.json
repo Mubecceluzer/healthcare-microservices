@@ -1,0 +1,14 @@
+{
+  "name": "appointment-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "db:init:local": "wrangler d1 execute appointment-db --local --file=schema.sql",
+    "db:init:remote": "wrangler d1 execute appointment-db --remote --file=schema.sql",
+    "deploy": "wrangler deploy",
+    "test": "node --test tests/*.test.js"
+  },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}
