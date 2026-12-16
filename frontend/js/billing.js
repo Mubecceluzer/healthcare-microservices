@@ -4,7 +4,9 @@ async function loadInvoices() {
   const patientId = document.getElementById("billing-filter").value;
   try {
     const query = patientId ? `?patientId=${patientId}` : "";
-    const invoices = await apiRequest("billing", `/invoices${query}`);
+    // Billing Service wraps the list: { success: true, invoices: [...] }
+    const data = await apiRequest("billing", `/invoices${query}`);
+    const invoices = Array.isArray(data) ? data : data?.invoices || [];
     if (!invoices.length) return emptyRow("invoices-body", 7, "No invoices yet.");
     document.getElementById("invoices-body").innerHTML = invoices
       .map(

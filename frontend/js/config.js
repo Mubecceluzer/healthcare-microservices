@@ -1,6 +1,5 @@
 // Base URLs of the independently deployed microservices.
 // The UI talks to each service directly through its own REST API.
-// Replace the Appointment and Billing URLs once Sena and Deniz deploy their services.
 const SERVICES = {
   patient: {
     name: "Patient Records Service",
@@ -8,11 +7,11 @@ const SERVICES = {
   },
   appointment: {
     name: "Appointment Service",
-    url: "https://appointment-service.REPLACE_ME.workers.dev",
+    url: "https://appointment-service.senazelzele.workers.dev",
   },
   billing: {
     name: "Billing Service",
-    url: "https://billing-service.REPLACE_ME.workers.dev",
+    url: "https://billing-service.denizak-ank.workers.dev",
   },
 };
 
